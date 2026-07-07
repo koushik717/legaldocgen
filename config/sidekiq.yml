@@ -1,0 +1,6 @@
+---
+:concurrency: 5
+:queues:
+  - [documents, 2]
+  - [pdfs, 1]
+  - [default, 1]

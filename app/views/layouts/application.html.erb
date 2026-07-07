@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= content_for?(:title) ? yield(:title) + " — " : "" %>LegalDocGen</title>
+  <meta name="description" content="<%= content_for?(:description) ? yield(:description) : 'Startup legal document automation platform' %>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <%= stylesheet_link_tag "application", media: "all" %>
+  <%= javascript_importmap_tags %>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="<%= root_path %>" class="nav-brand">
+        <span class="brand-icon">⚖</span>
+        <span class="brand-name">LegalDocGen</span>
+      </a>
+      <div class="nav-links">
+        <% if user_signed_in? %>
+          <a href="<%= documents_path %>" class="nav-link">Documents</a>
+          <a href="<%= new_comparison_path %>" class="nav-link">Compare</a>
+          <% if current_user.company %>
+            <a href="<%= company_path(current_user.company) %>" class="nav-link">Company</a>
+          <% end %>
+          <div class="nav-user">
+            <span class="user-name"><%= current_user.full_name %></span>
+            <%= button_to "Sign out", destroy_user_session_path, method: :delete, class: "btn btn-ghost btn-sm" %>
+          </div>
+        <% else %>
+          <a href="<%= new_user_session_path %>" class="btn btn-ghost btn-sm">Sign in</a>
+          <a href="<%= new_user_registration_path %>" class="btn btn-primary btn-sm">Get started</a>
+        <% end %>
+      </div>
+    </div>
+  </nav>
+
+  <% if notice %>
+    <div class="flash flash-notice" role="alert">
+      <span class="flash-icon">✓</span>
+      <%= notice %>
+    </div>
+  <% end %>
+  <% if alert %>
+    <div class="flash flash-alert" role="alert">
+      <span class="flash-icon">⚠</span>
+      <%= alert %>
+    </div>
+  <% end %>
+
+  <main class="main-content">
+    <%= yield %>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-container">
+      <span>© <%= Date.current.year %> LegalDocGen</span>
+      <span class="footer-sep">·</span>
+      <span>Built with Rails + Go</span>
+    </div>
+  </footer>
+</body>
+</html>

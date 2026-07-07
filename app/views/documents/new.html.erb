@@ -1,0 +1,101 @@
+<% content_for :title, "New Document" %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">New Document</h1>
+    <p class="page-subtitle">Choose a template and fill in your company details</p>
+  </div>
+  <%= link_to "Cancel", documents_path, class: "btn btn-ghost" %>
+</div>
+
+<% if @document.errors.any? %>
+  <div class="errors-box">
+    <ul>
+      <% @document.errors.full_messages.each do |msg| %>
+        <li><%= msg %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<%= form_with url: documents_path, method: :post do |f| %>
+  <div class="grid-2" style="align-items: start;">
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Template</h2>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="document_document_template_id">Document Type</label>
+          <select name="document[document_template_id]" id="document_document_template_id" class="form-select" onchange="updateVariableFields(this)">
+            <option value="">— Select a template —</option>
+            <% @templates.group_by(&:document_type).each do |type, templates| %>
+              <optgroup label="<%= type.humanize.titleize %>">
+                <% templates.each do |t| %>
+                  <option value="<%= t.id %>" data-variables="<%= t.variable_names.to_json %>">
+                    <%= t.name %> (v<%= t.version %>)
+                  </option>
+                <% end %>
+              </optgroup>
+            <% end %>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="document_title">Document Title</label>
+          <input type="text" name="document[title]" id="document_title" class="form-input"
+                 placeholder="e.g. Acme Corp — NDA with John Smith">
+          <span class="form-hint">Leave blank to use the template name</span>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" id="variables-card" style="display: none;">
+        <div class="card-header">
+          <h2 class="card-title">Template Variables</h2>
+          <p class="card-subtitle">Fill in the blanks for this document type</p>
+        </div>
+        <div id="variable-fields">
+          <!-- Populated by JS based on selected template -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top: 24px;">
+    <button type="submit" class="btn btn-primary btn-lg">
+      Generate Document →
+    </button>
+  </div>
+<% end %>
+
+<script>
+function updateVariableFields(select) {
+  var card = document.getElementById("variables-card");
+  var container = document.getElementById("variable-fields");
+  var option = select.options[select.selectedIndex];
+  var variables = option.dataset.variables ? JSON.parse(option.dataset.variables) : [];
+
+  // Filter out vars auto-filled by the system
+  var systemVars = ["company_name", "state", "authorized_shares", "par_value", "founder_names", "generated_at"];
+  var userVars = variables.filter(function(v) { return !systemVars.includes(v); });
+
+  if (userVars.length === 0) {
+    card.style.display = "none";
+    return;
+  }
+
+  card.style.display = "block";
+  container.innerHTML = "";
+  userVars.forEach(function(v) {
+    var label = v.replace(/_/g, " ").replace(/\b\w/g, function(c) { return c.toUpperCase(); });
+    var group = document.createElement("div");
+    group.className = "form-group";
+    group.innerHTML = '<label class="form-label" for="var_' + v + '">' + label + '</label>' +
+      '<input type="text" name="document_variables[' + v + ']" id="var_' + v + '" class="form-input">';
+    container.appendChild(group);
+  });
+}
+</script>

@@ -1,0 +1,34 @@
+<% content_for :title, "Compare Documents" %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Compare Documents</h1>
+    <p class="page-subtitle">Select two completed documents to see a visual diff</p>
+  </div>
+</div>
+
+<div class="card" style="max-width: 640px;">
+  <%= form_with url: comparisons_path, method: :post do |f| %>
+    <div class="form-group">
+      <label class="form-label" for="document_a_id">Document A (original)</label>
+      <select name="document_a_id" id="document_a_id" class="form-select">
+        <option value="">— Select document —</option>
+        <% @documents.each do |doc| %>
+          <option value="<%= doc.id %>"><%= doc.title %> (<%= doc.document_template.document_type_label %>, <%= doc.created_at.strftime("%b %d") %>)</option>
+        <% end %>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="document_b_id">Document B (revised)</label>
+      <select name="document_b_id" id="document_b_id" class="form-select">
+        <option value="">— Select document —</option>
+        <% @documents.each do |doc| %>
+          <option value="<%= doc.id %>"><%= doc.title %> (<%= doc.document_template.document_type_label %>, <%= doc.created_at.strftime("%b %d") %>)</option>
+        <% end %>
+      </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Compare →</button>
+  <% end %>
+</div>

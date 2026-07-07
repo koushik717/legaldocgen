@@ -1,0 +1,73 @@
+<% content_for :title, "Diff: #{@doc_a.title} vs #{@doc_b.title}" %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Document Comparison</h1>
+    <p class="page-subtitle">
+      <strong><%= @doc_a.title %></strong> → <strong><%= @doc_b.title %></strong>
+    </p>
+  </div>
+  <%= link_to "← New comparison", new_comparison_path, class: "btn btn-ghost" %>
+</div>
+
+<% summary = @diff_result["summary"] || {} %>
+<div class="card mb-4">
+  <div class="flex items-center gap-4 flex-wrap">
+    <div class="stat-chip added">
+      <span>+</span> <%= summary["added_clauses"] || 0 %> added
+    </div>
+    <div class="stat-chip removed">
+      <span>−</span> <%= summary["removed_clauses"] || 0 %> removed
+    </div>
+    <div class="stat-chip changed">
+      <span>~</span> <%= summary["changed_clauses"] || 0 %> changed
+    </div>
+    <div class="text-sm text-muted">
+      <%= summary["total_clauses"] || 0 %> total clauses
+    </div>
+  </div>
+</div>
+
+<div class="grid-2" style="align-items: start;">
+  <!-- Clause-level diff -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Clause Changes</h2>
+      <p class="card-subtitle">Paragraph-level diff powered by the Go diff service</p>
+    </div>
+
+    <% clauses = @diff_result["clauses"] || [] %>
+    <% if clauses.any? %>
+      <% clauses.each do |clause| %>
+        <div class="clause-diff <%= clause["type"] %>">
+          <div class="clause-label"><%= clause["type"] %></div>
+          <% if clause["type"] == "changed" %>
+            <div style="color: var(--danger); text-decoration: line-through; margin-bottom: 6px; font-size: 0.83rem;"><%= clause["old_text"] %></div>
+            <div style="color: var(--success); font-size: 0.83rem;"><%= clause["new_text"] %></div>
+          <% elsif clause["type"] == "added" %>
+            <div style="font-size: 0.83rem;"><%= clause["new_text"] %></div>
+          <% elsif clause["type"] == "removed" %>
+            <div style="font-size: 0.83rem;"><%= clause["old_text"] %></div>
+          <% else %>
+            <div style="font-size: 0.83rem;"><%= clause["text"] %></div>
+          <% end %>
+        </div>
+      <% end %>
+    <% else %>
+      <p class="text-sm text-muted">No clause-level differences detected.</p>
+    <% end %>
+  </div>
+
+  <!-- Inline HTML diff -->
+  <div>
+    <div class="diff-viewer">
+      <div class="diff-header">
+        <span class="card-title">Inline Word Diff</span>
+        <span class="text-sm text-muted">Word-level changes highlighted</span>
+      </div>
+      <div class="diff-body">
+        <%= raw @diff_result["html_diff"] %>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,39 @@
+<% content_for :title, "Documents" %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Documents</h1>
+    <p class="page-subtitle">All legal documents for <%= current_user.company&.name || "your company" %></p>
+  </div>
+  <%= link_to "New Document", new_document_path, class: "btn btn-primary" %>
+</div>
+
+<% if @documents.any? %>
+  <div style="display: flex; flex-direction: column; gap: 12px;">
+    <% @documents.each do |doc| %>
+      <a href="<%= document_path(doc) %>" class="document-card" id="doc-<%= doc.id %>">
+        <div class="doc-info">
+          <div class="doc-title"><%= doc.title %></div>
+          <div class="doc-meta">
+            <span class="doc-type-tag"><%= doc.document_template.document_type_label %></span>
+            · v<%= doc.version %>
+            · <%= doc.created_at.strftime("%b %d, %Y") %>
+          </div>
+        </div>
+        <div class="doc-actions">
+          <span class="badge badge-<%= doc.status %>">
+            <% if doc.generating? %><span class="spinner" style="width:12px;height:12px;"></span><% end %>
+            <%= doc.status.humanize %>
+          </span>
+        </div>
+      </a>
+    <% end %>
+  </div>
+<% else %>
+  <div class="empty-state">
+    <div class="empty-icon">📂</div>
+    <h2 class="empty-title">No documents yet</h2>
+    <p class="empty-desc">Generate your first legal document to get started.</p>
+    <%= link_to "Generate a document", new_document_path, class: "btn btn-primary" %>
+  </div>
+<% end %>

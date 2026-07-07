@@ -1,0 +1,125 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ─── Rails Tests ───────────────────────────────────────────────
+  rails-tests:
+    name: RSpec (Rails)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: legaldocgen
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: legaldocgen_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+      redis:
+        image: redis:7
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+
+    env:
+      RAILS_ENV: test
+      DB_HOST: localhost
+      DB_USERNAME: legaldocgen
+      DB_PASSWORD: password
+      REDIS_URL: redis://localhost:6379/1
+      DIFF_SERVICE_URL: http://localhost:8080
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby 3.3
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          working-directory: ./legaldocgen
+
+      - name: Set up database
+        working-directory: ./legaldocgen
+        run: |
+          bin/rails db:create
+          bin/rails db:migrate
+
+      - name: Run RSpec
+        working-directory: ./legaldocgen
+        run: bundle exec rspec --format progress --format RspecJunitFormatter --out tmp/rspec.xml
+        continue-on-error: false
+
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rspec-results
+          path: legaldocgen/tmp/rspec.xml
+
+  # ─── Go Tests ──────────────────────────────────────────────────
+  go-tests:
+    name: Go Tests (diff service)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.21"
+          cache-dependency-path: diff_service/go.sum
+
+      - name: Run Go tests
+        working-directory: ./diff_service
+        run: go test ./... -v -race -count=1
+
+      - name: Build binary (smoke test)
+        working-directory: ./diff_service
+        run: go build -o diff-service .
+
+  # ─── Lint ──────────────────────────────────────────────────────
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby 3.3
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          working-directory: ./legaldocgen
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.21"
+
+      - name: golangci-lint (Go)
+        uses: golangci/golangci-lint-action@v6
+        with:
+          version: latest
+          working-directory: diff_service

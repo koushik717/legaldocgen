@@ -1,0 +1,71 @@
+<% content_for :title, @document.title %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><%= @document.title %></h1>
+    <p class="page-subtitle">
+      <span class="doc-type-tag"><%= @document.document_template.document_type_label %></span>
+      · v<%= @document.version %>
+      · Generated <%= @document.created_at.strftime("%B %d, %Y") %>
+    </p>
+  </div>
+  <div class="flex gap-2">
+    <% if @document.completed? && @document.pdf_path.present? %>
+      <%= link_to "Download PDF", download_pdf_document_path(@document), class: "btn btn-primary", target: "_blank" %>
+    <% end %>
+    <%= link_to "← Back", documents_path, class: "btn btn-ghost" %>
+  </div>
+</div>
+
+<div class="card mb-4" id="document-status-card">
+  <div class="flex items-center justify-between">
+    <div>
+      <div class="text-sm text-muted mb-4">Status</div>
+      <span class="badge badge-<%= @document.status %>" id="status-badge">
+        <% if @document.generating? %><span class="spinner" style="width:12px;height:12px;"></span><% end %>
+        <%= @document.status.humanize %>
+      </span>
+      <% if @document.generation_error %>
+        <div class="mt-4 text-sm" style="color: var(--danger);"><%= @document.generation_error %></div>
+      <% end %>
+    </div>
+    <% if @document.completed? %>
+      <%= link_to "Compare versions", new_comparison_path, class: "btn btn-ghost btn-sm" %>
+    <% end %>
+  </div>
+</div>
+
+<% if @document.rendered_content.present? %>
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Document Content</h2>
+      <p class="card-subtitle">Rendered from template: <%= @document.document_template.name %></p>
+    </div>
+    <div class="document-content"><%= @document.rendered_content %></div>
+  </div>
+<% elsif @document.pending? || @document.generating? %>
+  <div class="card" style="text-align: center; padding: 60px;">
+    <div class="spinner" style="width:32px;height:32px;margin:0 auto 16px;"></div>
+    <p class="text-sm text-muted" id="status-text">Generating your document...</p>
+  </div>
+<% end %>
+
+<% if @document.pending? || @document.generating? %>
+<script>
+  (function() {
+    var statusUrl = "<%= status_document_path(@document) %>";
+    var badge = document.getElementById("status-badge");
+    var statusText = document.getElementById("status-text");
+    var interval = setInterval(function() {
+      fetch(statusUrl, { headers: { "Accept": "application/json" } })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data.status === "completed" || data.status === "failed") {
+            clearInterval(interval);
+            window.location.reload();
+          }
+        });
+    }, 2000);
+  })();
+</script>
+<% end %>

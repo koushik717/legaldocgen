@@ -1,0 +1,39 @@
+<% content_for :title, "Home" %>
+
+<section class="hero">
+  <h1 class="hero-title">
+    Legal documents for<br>
+    <span class="hero-gradient">startups that move fast.</span>
+  </h1>
+  <p class="hero-subtitle">
+    Generate incorporation paperwork, NDAs, and stock option grants in seconds.
+    Built by engineers, trusted by founders.
+  </p>
+  <div class="hero-actions">
+    <%= link_to "Get started free", new_user_registration_path, class: "btn btn-primary btn-lg" %>
+    <%= link_to "Sign in", new_user_session_path, class: "btn btn-ghost btn-lg" %>
+  </div>
+
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="feature-icon">📄</div>
+      <h3 class="feature-title">Delaware C-Corp Incorporation</h3>
+      <p class="feature-desc">Generate a complete Certificate of Incorporation with your company details, authorized shares, and registered agent.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🤝</div>
+      <h3 class="feature-title">NDAs & PIIAs</h3>
+      <p class="feature-desc">Non-Disclosure and Proprietary Information agreements customized for your team — ready to sign in minutes.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📈</div>
+      <h3 class="feature-title">Stock Option Grants</h3>
+      <p class="feature-desc">ISO/NSO option grants with vesting schedules, cliff periods, and exercise prices auto-calculated.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔍</div>
+      <h3 class="feature-title">Visual Document Diffs</h3>
+      <p class="feature-desc">Compare any two document versions side-by-side. See exactly which clauses and variables changed.</p>
+    </div>
+  </div>
+</section>

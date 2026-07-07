@@ -1,0 +1,21 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  host: <%= ENV.fetch("DB_HOST") { "/tmp/pg17_socket" } %>
+  port: <%= ENV.fetch("DB_PORT") { 5433 } %>
+  username: <%= ENV.fetch("DB_USERNAME") { `whoami`.strip } %>
+  password: <%= ENV.fetch("DB_PASSWORD") { "" } %>
+
+development:
+  <<: *default
+  database: legaldocgen_development
+
+test:
+  <<: *default
+  database: legaldocgen_test
+
+production:
+  <<: *default
+  database: legaldocgen_production
+  url: <%= ENV["DATABASE_URL"] %>
