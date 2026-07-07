@@ -119,7 +119,7 @@ jobs:
           go-version: "1.21"
 
       - name: golangci-lint (Go)
-        uses: golangci/golangci-lint-action@v6
+        uses: golangci/golangci-lint-action@v9
         with:
           version: latest
           working-directory: diff_service
