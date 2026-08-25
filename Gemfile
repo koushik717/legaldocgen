@@ -12,7 +12,7 @@ gem "devise", "~> 4.9"
 gem "pundit", "~> 2.3"
 
 # Background jobs
-gem "sidekiq", "~> 7.3"
+gem "sidekiq", "~> 8.1"
 
 # PDF generation (pure Ruby — no system dependency on wkhtmltopdf)
 gem "prawn", "~> 2.5"
