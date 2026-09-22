@@ -19,7 +19,7 @@ gem "prawn", "~> 2.5"
 gem "prawn-table", "~> 0.2"
 
 # HTTP client for Go diff service
-gem "faraday", "~> 2.9"
+gem "faraday", "~> 2.14"
 
 # Assets
 gem "propshaft"
